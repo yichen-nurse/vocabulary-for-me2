@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水彩手繪風英文單字複習本 | Watercolor Vocab Journal</title>
+    <!-- 引入 Google Fonts 手寫感與中文圓體字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Patrick+Hand&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+                        hand: ['"Patrick Hand"', '"Zen Maru Gothic"', 'cursive'],
+                    },
+                    colors: {
+                        paper: '#fdfaf3',
+                        ink: '#3a3532',
+                        wcPink: '#f7c5cc',
+                        wcBlue: '#bce0fd',
+                        wcGreen: '#c8e6c9',
+                        wcYellow: '#fff3b0',
+                        wcPurple: '#e1bee7',
+                        wcCoral: '#ffab91',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 水彩紙張紋理與手繪背景暈染 */
+        body {
+            background-color: #fdfaf3;
+            background-image: 
+                radial-gradient(circle at 12% 18%, rgba(247, 197, 204, 0.42) 0%, transparent 45%),
+                radial-gradient(circle at 88% 15%, rgba(188, 224, 253, 0.45) 0%, transparent 48%),
+                radial-gradient(circle at 78% 82%, rgba(200, 230, 201, 0.42) 0%, transparent 45%),
+                radial-gradient(circle at 20% 85%, rgba(255, 243, 176, 0.45) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #3a3532;
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 水彩紙纖維雜訊疊層 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.35'/%3E%3C/svg%3E");
+        }
+
+        /* 手繪不規則邊框與水彩陰影 */
+        .hand-drawn-box {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(6px);
+            border: 2px solid #5c534e;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 4px 6px 0px rgba(92, 83, 78, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .flashcard-face.hand-drawn-box:hover {
+            transform: none;
+            box-shadow: 4px 6px 0px rgba(92, 83, 78, 0.15);
+        }
+
+        .flashcard-face .hand-drawn-btn:hover:not(:disabled),
+        .flashcard-face .hand-drawn-btn:active:not(:disabled) {
+            transform: none;
+        }
+
+        .hand-drawn-btn {
+            border: 2px solid #4a423e;
+            border-radius: 255px 25px 225px 25px / 25px 225px 25px 255px;
+            box-shadow: 3px 4px 0px rgba(74, 66, 62, 0.2);
+            transition: all 0.18s ease;
+            cursor: pointer;
+        }
+
+        .hand-drawn-btn:hover:not(:disabled) {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 4px 6px 0px rgba(74, 66, 62, 0.25);
+        }
+
+        .hand-drawn-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 1px 2px 0px rgba(74, 66, 62, 0.2);
+        }
+
+        /* 水彩渲染按鈕色塊 */
+        .wc-btn-pink { background: linear-gradient(135deg, #ffd6dc 0%, #f7b2bd 100%); }
+        .wc-btn-blue { background: linear-gradient(135deg, #d4ecff 0%, #a6d5fa 100%); }
+        .wc-btn-green { background: linear-gradient(135deg, #dcf5de 0%, #b5e3b8 100%); }
+        .wc-btn-yellow { background: linear-gradient(135deg, #fff7c2 0%, #ffe885 100%); }
+        .wc-btn-purple { background: linear-gradient(135deg, #eed8f2 0%, #d7b2de 100%); }
+
+        /* 單字卡原地翻頁切換 */
+        .perspective-container { width: 100%; }
+        .flashcard-inner {
+            display: grid;
+            grid-template-columns: 1fr;
+            width: 100%;
+            min-height: 360px;
+            position: relative;
+        }
+        .flashcard-face {
+            grid-area: 1 / 1;
+            width: 100%;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .flashcard-front {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+            pointer-events: auto;
+        }
+        .flashcard-back {
+            opacity: 0;
+            transform: scale(0.97);
+            z-index: 1;
+            pointer-events: none;
+            visibility: hidden;
+        }
+        .flashcard-inner.is-flipped .flashcard-front {
+            opacity: 0;
+            transform: scale(0.97);
+            z-index: 1;
+            pointer-events: none;
+            visibility: hidden;
+        }
+        .flashcard-inner.is-flipped .flashcard-back {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        /* 單字具象圖示手繪圓框 */
+        .vocab-art-frame {
+            border: 2.5px solid #5c534e;
+            border-radius: 54% 46% 48% 52% / 52% 55% 45% 48%;
+            box-shadow: 3px 5px 0px rgba(92, 83, 78, 0.14);
+            overflow: hidden;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fdf6e9 70%, #f5e6d3 100%);
+        }
+
+        /* 水彩畫筆底線裝飾 */
+        .wc-underline {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        .wc-underline::after {
+            content: "";
+            position: absolute;
+            left: -4px;
+            right: -4px;
+            bottom: 2px;
+            height: 10px;
+            background: rgba(247, 197, 204, 0.65);
+            border-radius: 8px;
+            z-index: -1;
+            transform: rotate(-1deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 全域提示訊息 Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- 全域隱藏音訊播放器（支援手機硬體解鎖後播放真人字典發音） -->
+    <audio id="global-tts-player" preload="auto" playsinline class="hidden"></audio>
+
+    <!-- 1. Google 試算表同步連線設定畫面 (Setup View) -->
+    <div id="setup-view" class="flex-1 flex items-center justify-center p-4">
+        <div class="hand-drawn-box max-w-md w-full p-6 sm:p-8 text-center relative">
+            <div class="text-5xl mb-3">🎨</div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink mb-2">
+                <span class="wc-underline">水彩手繪風</span> 英文單字本
+            </h1>
+            <p class="text-sm text-ink/80 mb-6">
+                綁定你的 Google Apps Script <code class="px-1.5 py-0.5 bg-amber-100 rounded text-xs font-bold">/exec</code> 同步網址，電腦與手機即可共用同一份雲端單字庫、智庫與錯題紀錄！
+            </p>
+
+            <form id="gas-connect-form" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-bold mb-1.5 text-ink">
+                        <i class="fa-solid fa-link mr-1 text-sky-600"></i>Google Apps Script 網頁應用程式網址
+                    </label>
+                    <input type="url" id="gas-url-input" required
+                        placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-ink/60 bg-white/95 focus:outline-none focus:border-ink transition text-xs sm:text-sm font-mono">
+                </div>
+
+                <button type="submit" id="gas-connect-btn"
+                    class="w-full py-3.5 hand-drawn-btn wc-btn-green font-bold text-base sm:text-lg text-ink flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span>連線至 Google 試算表並開啟畫冊</span>
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-t border-dashed border-ink/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink/70">
+                <span>尚未部署 GAS 網址？可先試用本機離線模式</span>
+                <button type="button" onclick="enterOfflineDemoMode()" class="underline font-bold text-sky-700 hover:text-sky-900">
+                    先用本機範例試用 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 主應用程式介面 (Main App View) -->
+    <div id="app-view" class="hidden flex-1 flex flex-col max-w-4xl w-full mx-auto px-3 sm:px-6 py-4">
+        
+        <!-- 頂部導覽列 -->
+        <header class="hand-drawn-box px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🖌️</span>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="font-bold text-lg leading-tight text-ink">水彩單字畫冊</h2>
+                        <span id="sync-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
+                            <i class="fa-solid fa-table"></i> 試算表已連線
+                        </span>
+                    </div>
+                    <p class="text-xs text-ink/70" id="last-sync-text">準備就緒</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openAddWordModal()" class="hand-drawn-btn wc-btn-yellow px-3.5 py-2 text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>新增單字</span>
+                </button>
+                <button onclick="syncFromGoogleSheet(true)" id="manual-sync-btn" title="從 Google 試算表重新拉取最新進度"
+                    class="hand-drawn-btn wc-btn-blue px-3 py-2 text-xs sm:text-sm font-bold text-ink flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate" id="sync-spin-icon"></i>
+                    <span>立即同步</span>
+                </button>
+                <button onclick="openGasSettings()" title="更改 /exec 同步網址"
+                    class="hand-drawn-btn bg-white px-2.5 py-2 text-xs sm:text-sm font-bold text-ink/80 hover:text-sky-700 flex items-center gap-1">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="hidden sm:inline">網址設定</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 四大功能分頁籤 -->
+        <nav class="grid grid-cols-4 gap-2 sm:gap-3 mb-6">
+            <button onclick="switchTab('vocab')" id="tab-vocab" class="hand-drawn-btn wc-btn-pink py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>單字庫 <span id="badge-vocab" class="text-xs bg-white/80 px-1.5 py-0.5 rounded-full">0</span></span>
+            </button>
+            <button onclick="switchTab('vault')" id="tab-vault" class="hand-drawn-btn bg-white/80 py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                <i class="fa-solid fa-crown text-amber-500"></i>
+                <span>智庫 <span id="badge-vault" class="text-xs bg-amber-100 px-1.5 py-0.5 rounded-full">0</span></span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="hand-drawn-btn bg-white/80 py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                <i class="fa-solid fa-spell-check text-sky-600"></i>
+                <span>隨堂測驗</span>
+            </button>
+            <button onclick="switchTab('mistakes')" id="tab-mistakes" class="hand-drawn-btn bg-white/80 py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                <i class="fa-solid fa-book-medical text-rose-500"></i>
+                <span>錯題本 <span id="badge-mistakes" class="text-xs bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-full">0</span></span>
+            </button>
+        </nav>
+
+        <!-- 分頁內容區 -->
+        <main class="flex-1 flex flex-col">
+
+            <!-- 分頁 1：單字庫 (learning) -->
+            <section id="section-vocab" class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full bg-wcPink/60 text-xs sm:text-sm font-bold border border-ink/30">
+                        🌱 每日練習區（對應工作表 bucket = learning）
+                    </span>
+                    <div class="flex gap-2">
+                        <button onclick="toggleVocabSubView('card')" id="btn-sub-card" class="hand-drawn-btn wc-btn-blue px-3 py-1.5 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-clone mr-1"></i>單字卡模式
+                        </button>
+                        <button onclick="toggleVocabSubView('list')" id="btn-sub-list" class="hand-drawn-btn bg-white px-3 py-1.5 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-list mr-1"></i>全部列表
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 單字卡練習視圖 -->
+                <div id="vocab-card-view" class="flex flex-col items-center">
+                    <div id="flashcard-empty" class="hidden hand-drawn-box w-full p-10 text-center space-y-4">
+                        <div class="text-6xl">🎉</div>
+                        <h3 class="text-2xl font-bold text-ink">太棒了！單字庫目前都已經熟悉囉！</h3>
+                        <p class="text-ink/75 text-sm">你可以點擊右上角把今天從課文或對話挑出的新單字加入，或前往智庫進行階段性測驗。</p>
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="openAddWordModal()" class="hand-drawn-btn wc-btn-yellow px-5 py-2.5 font-bold text-sm">
+                                <i class="fa-solid fa-plus mr-1"></i>新增單字
+                            </button>
+                            <button onclick="switchTab('vault')" class="hand-drawn-btn wc-btn-green px-5 py-2.5 font-bold text-sm">
+                                前往智庫複習 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="flashcard-wrapper" class="w-full max-w-lg flex flex-col items-center">
+                        <div class="w-full flex justify-between items-center text-xs sm:text-sm font-bold text-ink/70 mb-2 px-2">
+                            <span id="card-counter">第 1 / 1 張</span>
+                            <span class="text-ink/60"><i class="fa-solid fa-hand-pointer mr-1"></i>點擊卡片翻面看翻譯與例句</span>
+                        </div>
+
+                        <div class="perspective-container cursor-pointer select-none mb-5" onclick="flipCard()">
+                            <div id="flashcard-inner" class="flashcard-inner">
+                                
+                                <!-- 卡片正面 -->
+                                <div class="flashcard-face flashcard-front hand-drawn-box p-5 sm:p-7 bg-gradient-to-br from-white via-[#fffdf8] to-[#fceef0]">
+                                    <div class="flex justify-between items-start w-full">
+                                        <span id="card-pos-badge" class="px-2.5 py-0.5 rounded-full bg-wcYellow text-xs font-bold border border-ink/30">單字卡正面</span>
+                                        <button type="button" onclick="event.stopPropagation(); speakCurrentCardWord()" title="聽取單字發音"
+                                            class="hand-drawn-btn wc-btn-blue w-11 h-11 rounded-full flex items-center justify-center text-lg text-ink">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="my-auto flex flex-col items-center text-center py-2">
+                                        <div id="card-visual-container" class="vocab-art-frame w-28 h-28 sm:w-32 sm:h-32 mb-3 flex items-center justify-center">
+                                            <span id="card-icon" class="text-6xl drop-shadow-sm">🌸</span>
+                                        </div>
+                                        <h3 id="card-word" class="font-hand text-4xl sm:text-5xl font-bold text-ink tracking-wide mb-2 break-all">persevere</h3>
+                                        <button type="button" onclick="event.stopPropagation(); speakCurrentCardWord()" 
+                                            class="text-xs sm:text-sm text-sky-700 font-bold bg-sky-100/80 hover:bg-sky-200/80 px-3 py-1 rounded-full border border-sky-300 flex items-center gap-1.5 transition">
+                                            <i class="fa-solid fa-ear-listen"></i> 點擊發音
+                                        </button>
+                                    </div>
+
+                                    <div class="text-center text-xs text-ink/50 font-bold">
+                                        ↻ 輕觸卡片翻轉查看中文與例句
+                                    </div>
+                                </div>
+
+                                <!-- 卡片背面 -->
+                                <div class="flashcard-face flashcard-back hand-drawn-box p-5 sm:p-7 bg-gradient-to-br from-white via-[#f7fcff] to-[#e6f4ea]">
+                                    <div class="flex justify-between items-center w-full border-b border-dashed border-ink/20 pb-2.5">
+                                        <div class="flex items-center gap-2">
+                                            <span id="card-back-mini-icon" class="text-2xl">🌸</span>
+                                            <span id="card-back-word" class="font-hand text-2xl font-bold text-ink">persevere</span>
+                                            <span id="card-back-pos" class="text-xs font-bold text-ink/60"></span>
+                                        </div>
+                                        <button type="button" onclick="event.stopPropagation(); speakCurrentCardWord()" title="單字發音"
+                                            class="hand-drawn-btn wc-btn-blue px-3 py-1 text-xs font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-volume-high"></i> 單字發音
+                                        </button>
+                                    </div>
+
+                                    <div class="my-auto py-3 space-y-3 text-left">
+                                        <div>
+                                            <span class="text-xs font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-md">中文翻譯</span>
+                                            <p id="card-meaning" class="text-xl sm:text-2xl font-bold text-ink mt-1">堅持不懈；不放棄</p>
+                                        </div>
+
+                                        <div class="p-3.5 rounded-2xl bg-white/90 border border-ink/20 space-y-1.5">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">實用例句</span>
+                                                <button type="button" onclick="event.stopPropagation(); speakCurrentCardExample()" 
+                                                    class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1 py-1 px-2 rounded-lg bg-emerald-50">
+                                                    <i class="fa-solid fa-volume-high"></i> 朗讀例句
+                                                </button>
+                                            </div>
+                                            <p id="card-example-en" class="text-sm sm:text-base font-medium text-ink leading-relaxed"></p>
+                                            <p id="card-example-zh" class="text-xs sm:text-sm text-ink/70"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-center text-xs text-ink/50 font-bold">
+                                        ↻ 點擊卡片翻回正面
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- 熟悉 / 不熟悉 操作按鈕列 -->
+                        <div class="grid grid-cols-4 gap-2.5 w-full">
+                            <button type="button" onclick="prevCard()" class="hand-drawn-btn bg-white py-3 px-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1" title="上一張">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span class="hidden sm:inline">上一張</span>
+                            </button>
+                            <button type="button" onclick="markWordFamiliarity(false)" class="hand-drawn-btn wc-btn-pink py-3 px-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-rose-900">
+                                <span>😅 不熟悉</span>
+                            </button>
+                            <button type="button" onclick="markWordFamiliarity(true)" class="hand-drawn-btn wc-btn-green py-3 px-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-emerald-950">
+                                <span>🌟 已熟悉</span>
+                            </button>
+                            <button type="button" onclick="nextCard()" class="hand-drawn-btn bg-white py-3 px-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1" title="下一張">
+                                <span class="hidden sm:inline">下一張</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 單字庫列表管理視圖 -->
+                <div id="vocab-list-view" class="hidden space-y-3">
+                    <div id="vocab-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                </div>
+            </section>
+
+            <!-- 分頁 2：智庫 (mastered) -->
+            <section id="section-vault" class="hidden space-y-5">
+                <div class="hand-drawn-box p-4 sm:p-5 bg-gradient-to-r from-amber-50/90 to-emerald-50/90 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-lg text-ink flex items-center gap-2">
+                            <span>👑 我的單字智庫（對應工作表 bucket = mastered）</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-ink/75 mt-0.5">已標記「熟悉」的單字會收錄在此，定期抽測可鞏固長期記憶！</p>
+                    </div>
+                    <button onclick="startQuickQuizFrom('vault')" class="hand-drawn-btn wc-btn-yellow px-4 py-2 text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>測驗智庫單字</span>
+                    </button>
+                </div>
+
+                <div id="vault-empty" class="hidden hand-drawn-box p-10 text-center space-y-3">
+                    <div class="text-5xl">🌱</div>
+                    <h4 class="font-bold text-lg">智庫目前還是空的喔！</h4>
+                    <p class="text-sm text-ink/70">在「單字庫」練習單字卡時點擊「🌟 已熟悉」，單字就會自動歸入智庫！</p>
+                </div>
+
+                <div id="vault-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </section>
+
+            <!-- 分頁 3：隨堂測驗 (拼寫 & 克漏字填充) -->
+            <section id="section-quiz" class="hidden space-y-5">
+                <div id="quiz-setup-panel" class="hand-drawn-box p-6 space-y-5">
+                    <div class="text-center">
+                        <span class="text-4xl">✍️</span>
+                        <h3 class="text-2xl font-bold text-ink mt-1">水彩隨堂測驗工坊</h3>
+                        <p class="text-xs sm:text-sm text-ink/75">答錯時會自動同步寫入 Google 試算表的 `mistakes` 錯題表並退回單字庫！</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-white/80 border border-ink/20 space-y-2.5">
+                            <label class="block font-bold text-sm text-ink">1. 選擇測驗單字範圍：</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ink/20 cursor-pointer hover:bg-wcPink/20">
+                                    <input type="radio" name="quiz-source" value="vocab" checked class="accent-rose-500 w-4 h-4">
+                                    <span class="font-bold text-sm">🌱 單字庫（每日練習中）</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ink/20 cursor-pointer hover:bg-wcYellow/30">
+                                    <input type="radio" name="quiz-source" value="vault" class="accent-amber-500 w-4 h-4">
+                                    <span class="font-bold text-sm">👑 智庫（階段性再複習）</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ink/20 cursor-pointer hover:bg-rose-100/50">
+                                    <input type="radio" name="quiz-source" value="mistakes" class="accent-rose-600 w-4 h-4">
+                                    <span class="font-bold text-sm">📕 錯題本（弱點集中特訓）</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white/80 border border-ink/20 space-y-2.5">
+                            <label class="block font-bold text-sm text-ink">2. 選擇測驗題型：</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ink/20 cursor-pointer hover:bg-wcBlue/25">
+                                    <input type="radio" name="quiz-type" value="spelling" checked class="accent-sky-500 w-4 h-4">
+                                    <div>
+                                        <div class="font-bold text-sm">🔤 單字拼寫測驗</div>
+                                        <div class="text-xs text-ink/65">看中文翻譯、詞性與聽發音，拼出正確英文</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ink/20 cursor-pointer hover:bg-wcGreen/30">
+                                    <input type="radio" name="quiz-type" value="cloze" class="accent-emerald-500 w-4 h-4">
+                                    <div>
+                                        <div class="font-bold text-sm">🧩 例句克漏字填充</div>
+                                        <div class="text-xs text-ink/65">依據上下文語意與中文提示，填入挖空單字</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="w-full py-3.5 hand-drawn-btn wc-btn-blue font-bold text-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>開始測驗</span>
+                    </button>
+                </div>
+
+                <!-- 測驗進行中面板 -->
+                <div id="quiz-active-panel" class="hidden hand-drawn-box p-6 space-y-5 max-w-xl mx-auto w-full">
+                    <div class="flex justify-between items-center border-b border-dashed border-ink/20 pb-3">
+                        <span id="quiz-progress-badge" class="px-3 py-1 rounded-full bg-wcBlue/60 text-xs font-bold">第 1 / 5 題</span>
+                        <span id="quiz-mode-label" class="text-xs font-bold text-ink/70">單字拼寫測驗</span>
+                        <button onclick="exitQuiz()" class="text-xs font-bold text-ink/60 hover:text-rose-600">結束測驗 ✕</button>
+                    </div>
+
+                    <div class="text-center space-y-3 py-2">
+                        <div id="quiz-visual-box" class="vocab-art-frame w-24 h-24 mx-auto flex items-center justify-center">
+                            <span id="quiz-icon" class="text-5xl">🌸</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="quiz-hint-tag" class="text-xs font-bold px-2.5 py-0.5 rounded bg-wcYellow">中文提示</span>
+                            <button type="button" onclick="speakQuizWord()" class="hand-drawn-btn wc-btn-blue px-2.5 py-1 text-xs font-bold">
+                                <i class="fa-solid fa-volume-high"></i> 聽發音
+                            </button>
+                        </div>
+                        <p id="quiz-prompt-main" class="text-xl sm:text-2xl font-bold text-ink leading-relaxed"></p>
+                        <p id="quiz-prompt-sub" class="text-sm text-ink/70"></p>
+                    </div>
+
+                    <form id="quiz-answer-form" onsubmit="submitQuizAnswer(event)" class="space-y-4">
+                        <div>
+                            <input type="text" id="quiz-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                placeholder="請輸入英文單字..."
+                                class="w-full px-4 py-3.5 text-center font-hand text-2xl tracking-wider rounded-2xl border-2 border-ink/60 bg-white focus:outline-none focus:border-ink">
+                            <p id="quiz-letter-hint" class="text-center text-xs text-ink/55 mt-1.5 font-mono"></p>
+                        </div>
+
+                        <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl text-center space-y-1.5"></div>
+
+                        <div class="flex gap-3">
+                            <button type="submit" id="quiz-submit-btn" class="flex-1 py-3 hand-drawn-btn wc-btn-green font-bold text-base">
+                                送出答案 ✓
+                            </button>
+                            <button type="button" id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden flex-1 py-3 hand-drawn-btn wc-btn-yellow font-bold text-base">
+                                下一題 →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 測驗結算面板 -->
+                <div id="quiz-result-panel" class="hidden hand-drawn-box p-8 text-center space-y-4 max-w-lg mx-auto w-full">
+                    <div id="result-emoji" class="text-6xl">🏆</div>
+                    <h3 class="text-2xl font-bold text-ink">測驗完成！</h3>
+                    <p id="result-score-text" class="text-lg font-bold text-sky-700"></p>
+                    <p id="result-desc-text" class="text-sm text-ink/75"></p>
+                    <div class="flex flex-wrap justify-center gap-3 pt-3">
+                        <button onclick="exitQuiz()" class="hand-drawn-btn wc-btn-blue px-5 py-2.5 font-bold text-sm">返回測驗大廳</button>
+                        <button onclick="switchTab('mistakes')" class="hand-drawn-btn wc-btn-pink px-5 py-2.5 font-bold text-sm">查看錯題本</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 分頁 4：錯題本 (mistakes 工作表) -->
+            <section id="section-mistakes" class="hidden space-y-5">
+                <div class="hand-drawn-box p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 to-orange-50/90 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-900 flex items-center gap-2">
+                            <span>📕 錯題本（對應工作表 mistakes）</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-ink/75 mt-0.5">記錄你在拼寫與克漏字測驗中答錯的單字、錯誤次數與最近一次誤拼紀錄。</p>
+                    </div>
+                    <button onclick="startQuickQuizFrom('mistakes')" class="hand-drawn-btn wc-btn-pink px-4 py-2 text-sm font-bold flex items-center gap-1.5 text-rose-950">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>錯題集中測驗</span>
+                    </button>
+                </div>
+
+                <div id="mistakes-empty" class="hidden hand-drawn-box p-10 text-center space-y-3">
+                    <div class="text-5xl">✨</div>
+                    <h4 class="font-bold text-lg">太厲害了！目前沒有任何錯題紀錄！</h4>
+                    <p class="text-sm text-ink/70">繼續保持每日單字卡練習與隨堂測驗吧！</p>
+                </div>
+
+                <div id="mistakes-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 3. 新增 / 編輯單字 Modal 視窗（精準建檔，留空圖示可自動由 GAS 配對 Emoji，重點單字可貼水彩插畫） -->
+    <div id="word-modal" class="hidden fixed inset-0 z-40 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="hand-drawn-box max-w-lg w-full p-6 bg-paper relative my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-dashed border-ink/20 pb-3 mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-ink flex items-center gap-2">
+                    <span>🖌️ 新增水彩單字卡</span>
+                </h3>
+                <button onclick="closeWordModal()" class="w-8 h-8 rounded-full bg-white border border-ink/30 flex items-center justify-center font-bold hover:bg-rose-100">✕</button>
+            </div>
+
+            <form id="word-form" onsubmit="saveWordEntry(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-word-id">
+                <input type="hidden" id="edit-word-bucket" value="learning">
+                <input type="hidden" id="edit-word-review-count" value="0">
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold mb-1">英文單字 / 片語 *</label>
+                        <input type="text" id="input-word" required placeholder="例如：persevere"
+                            class="w-full px-3.5 py-2 rounded-xl border-2 border-ink/50 bg-white font-hand text-xl focus:outline-none focus:border-ink">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">詞性</label>
+                        <select id="input-pos" class="w-full px-2.5 py-2.5 rounded-xl border-2 border-ink/50 bg-white text-sm font-bold focus:outline-none focus:border-ink">
+                            <option value="v.">v. 動詞</option>
+                            <option value="n.">n. 名詞</option>
+                            <option value="adj.">adj. 形容詞</option>
+                            <option value="adv.">adv. 副詞</option>
+                            <option value="phr.">phr. 片語</option>
+                            <option value="prep.">prep. 介系詞</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 手繪感具象圖示設定區（留空由試算表自動配對 Emoji，重點單字可按 Ctrl+V 貼上水彩插畫） -->
+                <div class="p-3 rounded-2xl bg-white/80 border border-ink/20 space-y-2.5" id="modal-image-dropzone">
+                    <div class="flex items-center gap-3">
+                        <div id="modal-illustration-preview" class="vocab-art-frame w-20 h-20 flex-shrink-0 flex items-center justify-center text-4xl px-1 text-center">
+                            <span class="text-xs font-bold text-ink/60 leading-tight px-1">自動配對<br>Emoji</span>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label class="block text-xs font-bold text-ink/85">代表圖案（留空＝試算表自動配對 Emoji；重點單字可貼圖片）</label>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <input type="text" id="input-emoji-quick" value="" placeholder="自動" maxlength="4" oninput="handleManualIconChange(this.value)"
+                                    title="留空由試算表自動配對 Emoji，或輸入自訂 Emoji"
+                                    class="w-16 text-center text-sm sm:text-base py-1 rounded-xl border-2 border-ink/50 bg-white">
+                                <label class="hand-drawn-btn wc-btn-purple px-3 py-1 text-xs font-bold text-ink cursor-pointer flex items-center gap-1">
+                                    <i class="fa-solid fa-image"></i>
+                                    <span>貼上/選水彩圖</span>
+                                    <input type="file" id="input-image-file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
+                                </label>
+                                <button type="button" onclick="resetIconToAuto()" class="text-xs underline text-ink/65 hover:text-sky-700">
+                                    設為自動配對
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-ink/60">💡 一般單字留空最省空間；抽象／易混淆單字可複製 Gemini 水彩圖後按 <kbd class="px-1 py-0.5 bg-gray-100 border rounded">Ctrl+V</kbd> 貼上！</p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="input-icon" value="">
+                    <div id="emoji-picker-grid" class="grid grid-cols-8 gap-1 text-lg text-center pt-1 border-t border-dashed border-ink/15"></div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1">繁體中文解釋 *</label>
+                    <input type="text" id="input-meaning" required placeholder="例如：堅持不懈；不放棄"
+                        class="w-full px-3.5 py-2 rounded-xl border-2 border-ink/50 bg-white focus:outline-none focus:border-ink">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1">英文例句 * <span class="text-xs font-normal text-ink/60">(克漏字測驗會自動挖空單字)</span></label>
+                    <textarea id="input-example-en" required rows="2" placeholder="貼上課文或對話中的真實例句，例如：Even when the trail got steep, she chose to persevere."
+                        class="w-full px-3.5 py-2 rounded-xl border-2 border-ink/50 bg-white focus:outline-none focus:border-ink text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1">例句繁體中文翻譯</label>
+                    <input type="text" id="input-example-zh" placeholder="例如：即使山路變得陡峭，她仍選擇堅持下去。"
+                        class="w-full px-3.5 py-2 rounded-xl border-2 border-ink/50 bg-white focus:outline-none focus:border-ink text-sm">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeWordModal()" class="hand-drawn-btn bg-white px-5 py-2.5 font-bold text-sm">取消</button>
+                    <button type="submit" id="save-word-btn" class="hand-drawn-btn wc-btn-blue px-6 py-2.5 font-bold text-sm">儲存並同步試算表</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 應用程式主邏輯 (對接 Google Apps Script /exec 讀寫 words 與 mistakes 工作表) -->
+    <script>
+        // 若想把部署好的 GAS /exec 網址直接寫死在程式碼中（省去首次輸入），可填在下方雙引號內：
+        const DEFAULT_GAS_WEBAPP_URL = "";
+        const STORAGE_KEY_GAS_URL = "wc_vocab_gas_webapp_url";
+        const STORAGE_KEY_CACHE_WORDS = "wc_vocab_cache_words";
+        const STORAGE_KEY_CACHE_MISTAKES = "wc_vocab_cache_mistakes";
+
+        let gasWebAppUrl = "";
+        let isOfflineDemo = false;
+
+        // 對應 Google 試算表兩張工作表的資料狀態
+        let wordsList = [];     // 對應 words 工作表: { id, word, pos, meaning_zh, example_en, example_zh, icon, bucket, review_count, updated_at }
+        let mistakesList = [];  // 對應 mistakes 工作表: { id, word_id, word, mode, wrong_count, last_user_input, last_wrong_at }
+
+        let currentTab = 'vocab';
+        let vocabSubView = 'card';
+        let currentCardIndex = 0;
+        let currentCardWord = null;
+        let isCardFlipped = false;
+
+        // 測驗狀態
+        let quizQuestions = [];
+        let quizCurrentIdx = 0;
+        let quizScore = 0;
+        let quizType = 'spelling';
+        let quizSource = 'vocab';
+        let quizAnswered = false;
+
+        const CUTE_EMOJIS = [
+            '🌸', '🍎', '🌻', '🐱', '🐶', '🦊', '🐰', '🐼',
+            '🦋', '🐝', '🍓', '🍰', '☕', '📚', '✏️', '🎨',
+            '🌈', '☀️', '🌙', '⭐', '🌊', '⛰️', '🌲', '🍀',
+            '🎈', '🎁', '💡', '🔑', '🎵', '🧭', '🚲', '🏠'
+        ];
+
+        const DEMO_WORDS = [
+            {
+                id: 'w_001',
+                word: 'persevere',
+                pos: 'v.',
+                meaning_zh: '堅持不懈；不放棄',
+                example_en: 'Even when the trail got steep, she chose to persevere.',
+                example_zh: '即使山路變得陡峭，她仍選擇堅持下去。',
+                icon: '⛰️',
+                bucket: 'learning',
+                review_count: 1,
+                updated_at: '2026-12-02T10:00:00+08:00'
+            },
+            {
+                id: 'w_002',
+                word: 'serendipity',
+                pos: 'n.',
+                meaning_zh: '意外發現珍貴事物的運氣；巧遇驚喜',
+                example_en: 'Finding that quiet café after rain was pure serendipity.',
+                example_zh: '雨後意外找到那間安靜的咖啡館真是巧遇驚喜。',
+                icon: '☕',
+                bucket: 'learning',
+                review_count: 0,
+                updated_at: '2026-12-02T10:05:00+08:00'
+            },
+            {
+                id: 'w_003',
+                word: 'resilient',
+                pos: 'adj.',
+                meaning_zh: '有韌性的；能迅速恢復的',
+                example_en: 'Children are often remarkably resilient after a setback.',
+                example_zh: '孩子在遇到挫折後通常展現出驚人的韌性。',
+                icon: '🌱',
+                bucket: 'mastered',
+                review_count: 4,
+                updated_at: '2026-12-02T10:10:00+08:00'
+            }
+        ];
+
+        const DEMO_MISTAKES = [
+            {
+                id: 'm_001',
+                word_id: 'w_001',
+                word: 'persevere',
+                mode: 'spelling',
+                wrong_count: 2,
+                last_user_input: 'persevare',
+                last_wrong_at: '2026-12-02T10:15:00+08:00'
+            }
+        ];
+
+        // 本機離線模式與樂觀更新時的即時語意 Emoji 預覽（與 Code.gs 邏輯一致）
+        function localSuggestEmoji(word, meaningZh) {
+            const text = `${String(word || '')} ${String(meaningZh || '')}`.toLowerCase();
+            const rules = [
+                { keywords: ['monsoon', 'wind', 'breeze', 'typhoon', '季風', '風', '颱風'], emoji: '🌬️' },
+                { keywords: ['rain', 'storm', 'thunder', '雨', '雷'], emoji: '🌧️' },
+                { keywords: ['snow', 'ice', 'winter', '雪', '冰', '冬'], emoji: '❄️' },
+                { keywords: ['sun', 'sunny', 'shine', '太陽', '陽光', '晴'], emoji: '☀️' },
+                { keywords: ['mountain', 'peak', 'hill', 'steep', '山', '陡峭'], emoji: '⛰️' },
+                { keywords: ['sea', 'ocean', 'wave', 'tide', '海', '浪', '潮'], emoji: '🌊' },
+                { keywords: ['forest', 'tree', 'plant', 'resilient', '森林', '樹', '植物', '韌性'], emoji: '🌱' },
+                { keywords: ['flower', 'blossom', 'bloom', '花', '綻放'], emoji: '🌸' },
+                { keywords: ['coffee', 'cafe', 'tea', 'serendipity', '咖啡', '茶'], emoji: '☕' },
+                { keywords: ['food', 'meal', 'cook', 'dish', '食物', '料理', '餐'], emoji: '🍽️' },
+                { keywords: ['book', 'read', 'study', 'learn', '書', '閱讀', '學習'], emoji: '📚' },
+                { keywords: ['write', 'pen', 'note', 'essay', '寫', '筆記', '文章'], emoji: '✏️' },
+                { keywords: ['travel', 'trip', 'journey', 'explore', '旅行', '旅程', '探索'], emoji: '🧳' },
+                { keywords: ['idea', 'think', 'creative', 'solve', '點子', '思考', '創意'], emoji: '💡' },
+                { keywords: ['health', 'medical', 'doctor', 'cure', '健康', '醫療', '治療'], emoji: '🩺' },
+                { keywords: ['exercise', 'sport', 'run', 'persevere', '運動', '跑步', '堅持'], emoji: '🏃' },
+                { keywords: ['love', 'heart', 'care', '愛', '心', '關懷'], emoji: '💛' },
+                { keywords: ['money', 'finance', 'economy', 'price', '錢', '金融', '經濟'], emoji: '💰' },
+                { keywords: ['time', 'clock', 'schedule', 'deadline', '時間', '時鐘', '期限'], emoji: '⏳' },
+                { keywords: ['music', 'song', 'melody', '音樂', '歌曲', '旋律'], emoji: '🎵' },
+                { keywords: ['key', 'secret', 'essential', 'crucial', '關鍵', '重要', '核心'], emoji: '🔑' }
+            ];
+            for (const r of rules) {
+                if (r.keywords.some(kw => text.includes(kw.toLowerCase()))) return r.emoji;
+            }
+            return '✨';
+        }
+
+        // ==========================================
+        // 1. 初始化與 Google Apps Script 連線設定
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderEmojiPicker();
+            const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
+            if (savedUrl) {
+                document.getElementById('gas-url-input').value = savedUrl;
+                gasWebAppUrl = savedUrl.trim();
+                enterAppView();
+                await syncFromGoogleSheet(false);
+            }
+        });
+
+        document.getElementById('gas-connect-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawUrl = document.getElementById('gas-url-input').value.trim();
+            if (!rawUrl || !rawUrl.startsWith('https://')) {
+                showToast('請輸入有效的 https://... /exec 網址', 'error');
+                return;
+            }
+            const btn = document.getElementById('gas-connect-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 正在連線試算表...`;
+
+            gasWebAppUrl = rawUrl;
+            isOfflineDemo = false;
+            localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
+
+            const ok = await syncFromGoogleSheet(true);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> <span>連線至 Google 試算表並開啟畫冊</span>`;
+
+            if (ok) {
+                enterAppView();
+            }
+        });
+
+        window.enterOfflineDemoMode = function() {
+            isOfflineDemo = true;
+            gasWebAppUrl = "";
+            wordsList = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_WORDS) || 'null') || [...DEMO_WORDS];
+            mistakesList = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_MISTAKES) || 'null') || [...DEMO_MISTAKES];
+            enterAppView();
+            updateSyncBadge('offline');
+            renderAllViews();
+            showToast('已進入本機離線試用模式，隨時可點右上角「網址設定」綁定試算表', 'info');
+        };
+
+        window.openGasSettings = function() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('setup-view').classList.remove('hidden');
+        };
+
+        function enterAppView() {
+            document.getElementById('setup-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+        }
+
+        function updateSyncBadge(state, detail = '') {
+            const badge = document.getElementById('sync-status-badge');
+            const subText = document.getElementById('last-sync-text');
+            if (!badge || !subText) return;
+
+            if (state === 'syncing') {
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-300';
+                badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 同步中...`;
+            } else if (state === 'ok') {
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> 試算表已同步`;
+                const nowTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                subText.textContent = `上次同步：${nowTime}（共 ${wordsList.length} 字）`;
+            } else if (state === 'offline') {
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-bold border border-gray-300';
+                badge.innerHTML = `<i class="fa-solid fa-laptop"></i> 本機離線模式`;
+                subText.textContent = `尚未綁定 Google 試算表網址`;
+            } else {
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold border border-rose-300';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 同步異常`;
+                subText.textContent = detail || '請檢查網路或 GAS 部署權限';
+            }
+        }
+
+        // ==========================================
+        // 2. 與 Google Apps Script (/exec) 雙向讀寫 API
+        // ==========================================
+        window.syncFromGoogleSheet = async function(showSuccessToast = false) {
+            if (isOfflineDemo || !gasWebAppUrl) {
+                renderAllViews();
+                return true;
+            }
+
+            updateSyncBadge('syncing');
+            const spinIcon = document.getElementById('sync-spin-icon');
+            if (spinIcon) spinIcon.classList.add('fa-spin');
+
+            try {
+                const sep = gasWebAppUrl.includes('?') ? '&' : '?';
+                const res = await fetchWithTimeout(`${gasWebAppUrl}${sep}action=sync&_t=${Date.now()}`, {
+                    method: 'GET'
+                }, 12000);
+
+                const data = await res.json();
+                if (!data.ok) {
+                    throw new Error(data.error || '讀取試算表失敗');
+                }
+
+                wordsList = Array.isArray(data.words) ? data.words : [];
+                mistakesList = Array.isArray(data.mistakes) ? data.mistakes : [];
+
+                localStorage.setItem(STORAGE_KEY_CACHE_WORDS, JSON.stringify(wordsList));
+                localStorage.setItem(STORAGE_KEY_CACHE_MISTAKES, JSON.stringify(mistakesList));
+
+                updateSyncBadge('ok');
+                renderAllViews();
+                if (showSuccessToast) {
+                    showToast(`✅ 已從試算表同步 ${wordsList.length} 個單字與 ${mistakesList.length} 筆錯題！`, 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('GAS sync error:', err);
+                const cachedW = localStorage.getItem(STORAGE_KEY_CACHE_WORDS);
+                const cachedM = localStorage.getItem(STORAGE_KEY_CACHE_MISTAKES);
+                if (cachedW && wordsList.length === 0) wordsList = JSON.parse(cachedW);
+                if (cachedM && mistakesList.length === 0) mistakesList = JSON.parse(cachedM);
+                renderAllViews();
+                updateSyncBadge('error', err.message);
+                showToast(`連線試算表失敗：${err.message}`, 'error');
+                return false;
+            } finally {
+                if (spinIcon) spinIcon.classList.remove('fa-spin');
+            }
+        };
+
+        async function postToGas(action, payloadObj) {
+            if (isOfflineDemo || !gasWebAppUrl) {
+                localStorage.setItem(STORAGE_KEY_CACHE_WORDS, JSON.stringify(wordsList));
+                localStorage.setItem(STORAGE_KEY_CACHE_MISTAKES, JSON.stringify(mistakesList));
+                renderAllViews();
+                return { ok: true };
+            }
+
+            updateSyncBadge('syncing');
+            try {
+                const res = await fetchWithTimeout(gasWebAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, data: payloadObj })
+                }, 12000);
+
+                const data = await res.json();
+                if (!data.ok) {
+                    throw new Error(data.error || '寫入試算表失敗');
+                }
+                updateSyncBadge('ok');
+                return data;
+            } catch (err) {
+                console.error('GAS POST error:', err);
+                updateSyncBadge('error', err.message);
+                showToast(`寫入試算表失敗：${err.message}`, 'error');
+                throw err;
+            }
+        }
+
+        // ==========================================
+        // 3. 單字與錯題的資料操作（保留自訂圖示/圖片，留空則自動配對 Emoji）
+        // ==========================================
+        async function upsertWordRecord(wordRecord) {
+            const rawIcon = String(wordRecord.icon || '').trim();
+            const resolvedIcon = rawIcon ? rawIcon : localSuggestEmoji(wordRecord.word, wordRecord.meaning_zh);
+            const localCopy = { ...wordRecord, icon: resolvedIcon };
+
+            const idx = wordsList.findIndex(w => w.id === localCopy.id);
+            if (idx >= 0) {
+                wordsList[idx] = { ...wordsList[idx], ...localCopy };
+            } else {
+                wordsList.push(localCopy);
+            }
+            renderAllViews();
+
+            // 傳送原始 icon（若留空則由 Code.gs 自動計算並寫入試算表 G 欄）
+            const res = await postToGas('upsertWord', wordRecord);
+            if (res && res.result && res.result.icon) {
+                const afterIdx = wordsList.findIndex(w => w.id === localCopy.id);
+                if (afterIdx >= 0) {
+                    wordsList[afterIdx].icon = res.result.icon;
+                    localStorage.setItem(STORAGE_KEY_CACHE_WORDS, JSON.stringify(wordsList));
+                    renderAllViews();
+                }
+            }
+        }
+
+        window.deleteWord = async function(wordId) {
+            const target = wordsList.find(w => w.id === wordId);
+            if (!target) return;
+
+            wordsList = wordsList.filter(w => w.id !== wordId);
+            mistakesList = mistakesList.filter(m => m.word_id !== wordId);
+            renderAllViews();
+            showToast(`🗑️ 已刪除「${target.word}」`, 'info');
+
+            await postToGas('deleteWord', { id: wordId });
+        };
+
+        // ==========================================
+        // 4. 分頁切換與單字卡渲染
+        // ==========================================
+        window.switchTab = function(tabName) {
+            currentTab = tabName;
+            const tabs = ['vocab', 'vault', 'quiz', 'mistakes'];
+            const activeColors = {
+                vocab: 'wc-btn-pink',
+                vault: 'wc-btn-yellow',
+                quiz: 'wc-btn-blue',
+                mistakes: 'wc-btn-pink'
+            };
+
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const sec = document.getElementById(`section-${t}`);
+                if (t === tabName) {
+                    btn.className = `hand-drawn-btn ${activeColors[t]} py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2`;
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = `hand-drawn-btn bg-white/80 py-2.5 px-2 text-center font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2`;
+                    sec.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'quiz') {
+                exitQuiz();
+            }
+        };
+
+        window.toggleVocabSubView = function(viewType) {
+            vocabSubView = viewType;
+            const cardBtn = document.getElementById('btn-sub-card');
+            const listBtn = document.getElementById('btn-sub-list');
+            const cardView = document.getElementById('vocab-card-view');
+            const listView = document.getElementById('vocab-list-view');
+
+            if (viewType === 'card') {
+                cardBtn.className = 'hand-drawn-btn wc-btn-blue px-3 py-1.5 text-xs sm:text-sm font-bold';
+                listBtn.className = 'hand-drawn-btn bg-white px-3 py-1.5 text-xs sm:text-sm font-bold';
+                cardView.classList.remove('hidden');
+                listView.classList.add('hidden');
+            } else {
+                listBtn.className = 'hand-drawn-btn wc-btn-blue px-3 py-1.5 text-xs sm:text-sm font-bold';
+                cardBtn.className = 'hand-drawn-btn bg-white px-3 py-1.5 text-xs sm:text-sm font-bold';
+                listView.classList.remove('hidden');
+                cardView.classList.add('hidden');
+            }
+        };
+
+        function sanitizeIconValue(rawIcon, word = '', meaningZh = '') {
+            if (!rawIcon) return localSuggestEmoji(word, meaningZh);
+            const str = String(rawIcon).trim();
+            if (!str || str === '[object Object]' || str.toLowerCase().includes('object')) {
+                return localSuggestEmoji(word, meaningZh);
+            }
+            return str;
+        }
+
+        function isImageIcon(iconStr) {
+            const clean = String(iconStr || '').trim();
+            return clean.startsWith('data:image/') || clean.startsWith('http://') || clean.startsWith('https://');
+        }
+
+        function renderVisualHtml(iconStr, emojiClass = 'text-6xl drop-shadow-sm', imgClass = 'w-full h-full object-cover', word = '', meaningZh = '') {
+            const clean = sanitizeIconValue(iconStr, word, meaningZh);
+            if (isImageIcon(clean)) {
+                return `<img src="${escapeHtml(clean)}" alt="單字插畫" class="${imgClass}">`;
+            }
+            const charCount = Array.from(clean).length;
+            if (charCount >= 3) {
+                const isLargeBox = emojiClass.includes('text-6xl') || emojiClass.includes('text-5xl');
+                const adaptiveSize = isLargeBox ? 'text-lg sm:text-xl leading-tight px-2 text-center font-bold break-keep' : 'text-xs leading-tight px-1 text-center font-bold break-keep';
+                return `<span class="${adaptiveSize}">${escapeHtml(clean)}</span>`;
+            }
+            return `<span class="${emojiClass}">${escapeHtml(clean)}</span>`;
+        }
+
+        function getLearningWords() {
+            return wordsList.filter(w => (w.bucket || 'learning') !== 'mastered');
+        }
+
+        function getMasteredWords() {
+            return wordsList.filter(w => w.bucket === 'mastered');
+        }
+
+        function renderAllViews() {
+            const learningWords = getLearningWords();
+            const masteredWords = getMasteredWords();
+
+            document.getElementById('badge-vocab').textContent = learningWords.length;
+            document.getElementById('badge-vault').textContent = masteredWords.length;
+            document.getElementById('badge-mistakes').textContent = mistakesList.length;
+
+            renderFlashcardSection(learningWords);
+            renderWordCardsGrid('vocab-list-container', learningWords, 'vocab');
+            renderVaultSection(masteredWords);
+            renderMistakesSection();
+        }
+
+        window.speakCurrentCardWord = function() {
+            if (currentCardWord && currentCardWord.word) {
+                speakWord(currentCardWord.word);
+            }
+        };
+
+        window.speakCurrentCardExample = function() {
+            if (currentCardWord && currentCardWord.example_en) {
+                speakWord(currentCardWord.example_en);
+            }
+        };
+
+        function renderFlashcardSection(learningWords) {
+            const emptyBox = document.getElementById('flashcard-empty');
+            const wrapper = document.getElementById('flashcard-wrapper');
+
+            if (learningWords.length === 0) {
+                emptyBox.classList.remove('hidden');
+                wrapper.classList.add('hidden');
+                currentCardWord = null;
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            wrapper.classList.remove('hidden');
+
+            if (currentCardIndex >= learningWords.length) currentCardIndex = 0;
+            if (currentCardIndex < 0) currentCardIndex = learningWords.length - 1;
+
+            const card = learningWords[currentCardIndex];
+            currentCardWord = card;
+            preloadAudioForText(card.word);
+
+            isCardFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('is-flipped');
+
+            const cleanIcon = sanitizeIconValue(card.icon, card.word, card.meaning_zh);
+            document.getElementById('card-counter').textContent = `第 ${currentCardIndex + 1} / ${learningWords.length} 張`;
+            document.getElementById('card-pos-badge').textContent = card.pos ? `詞性：${card.pos}` : '單字卡正面';
+            document.getElementById('card-visual-container').innerHTML = renderVisualHtml(cleanIcon, 'text-6xl drop-shadow-sm', 'w-full h-full object-cover', card.word, card.meaning_zh);
+
+            const backMiniEl = document.getElementById('card-back-mini-icon');
+            if (isImageIcon(cleanIcon)) {
+                backMiniEl.innerHTML = `<img src="${escapeHtml(cleanIcon)}" alt="icon" class="w-7 h-7 rounded-full object-cover inline-block border border-ink/30">`;
+            } else {
+                backMiniEl.textContent = cleanIcon;
+            }
+
+            document.getElementById('card-word').textContent = card.word;
+            document.getElementById('card-back-word').textContent = card.word;
+            document.getElementById('card-back-pos').textContent = card.pos ? `(${card.pos})` : '';
+            document.getElementById('card-meaning').textContent = card.meaning_zh || '';
+            document.getElementById('card-example-en').textContent = card.example_en || '';
+            document.getElementById('card-example-zh').textContent = card.example_zh || '';
+        }
+
+        window.flipCard = function() {
+            isCardFlipped = !isCardFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            if (isCardFlipped) {
+                inner.classList.add('is-flipped');
+                if (currentCardWord?.example_en) preloadAudioForText(currentCardWord.example_en);
+            } else {
+                inner.classList.remove('is-flipped');
+            }
+        };
+
+        window.nextCard = function() {
+            const learningWords = getLearningWords();
+            if (learningWords.length === 0) return;
+            currentCardIndex = (currentCardIndex + 1) % learningWords.length;
+            renderFlashcardSection(learningWords);
+        };
+
+        window.prevCard = function() {
+            const learningWords = getLearningWords();
+            if (learningWords.length === 0) return;
+            currentCardIndex = (currentCardIndex - 1 + learningWords.length) % learningWords.length;
+            renderFlashcardSection(learningWords);
+        };
+
+        window.markWordFamiliarity = async function(isFamiliar) {
+            if (!currentCardWord) return;
+            const target = currentCardWord;
+            const nextCount = Number(target.review_count || 0) + 1;
+
+            if (isFamiliar) {
+                showToast(`🌟 「${target.word}」已標記熟悉，同步歸入智庫！`, 'success');
+                await upsertWordRecord({
+                    ...target,
+                    bucket: 'mastered',
+                    review_count: nextCount
+                });
+            } else {
+                showToast(`😅 「${target.word}」留在單字庫繼續練習！`, 'info');
+                nextCard();
+                await upsertWordRecord({
+                    ...target,
+                    bucket: 'learning',
+                    review_count: nextCount
+                });
+            }
+        };
+
+        function renderVaultSection(masteredWords) {
+            const emptyBox = document.getElementById('vault-empty');
+            const container = document.getElementById('vault-list-container');
+            if (masteredWords.length === 0) {
+                emptyBox.classList.remove('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            emptyBox.classList.add('hidden');
+            renderWordCardsGrid('vault-list-container', masteredWords, 'vault');
+        }
+
+        function renderWordCardsGrid(containerId, list, mode) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = list.map(w => `
+                <div class="hand-drawn-box p-4 flex flex-col justify-between gap-3 bg-white/90">
+                    <div>
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex items-center gap-3">
+                                <div class="vocab-art-frame w-12 h-12 text-2xl flex-shrink-0 flex items-center justify-center">
+                                    ${renderVisualHtml(w.icon, 'text-2xl', 'w-full h-full object-cover', w.word, w.meaning_zh)}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <h4 class="font-hand text-2xl font-bold text-ink">${escapeHtml(w.word)}</h4>
+                                        ${w.pos ? `<span class="text-xs font-bold px-1.5 py-0.5 rounded bg-wcYellow/70 text-ink/80">${escapeHtml(w.pos)}</span>` : ''}
+                                        <button type="button" onclick="speakWord('${escapeHtml(w.word).replace(/'/g, "\\'")}')"
+                                            class="w-7 h-7 rounded-full bg-wcBlue/60 hover:bg-wcBlue flex items-center justify-center text-xs text-ink" title="發音">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-sm font-bold text-ink/85">${escapeHtml(w.meaning_zh || '')}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2.5 p-2.5 rounded-xl bg-paper/90 border border-ink/15 text-xs space-y-1">
+                            <p class="text-ink font-medium">${escapeHtml(w.example_en || '')}</p>
+                            <p class="text-ink/65">${escapeHtml(w.example_zh || '')}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-dashed border-ink/15 text-xs">
+                        <div class="flex gap-1.5">
+                            <button onclick="openEditWordModal('${w.id}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold text-ink/80">
+                                <i class="fa-solid fa-pen"></i> 編輯
+                            </button>
+                            <button onclick="deleteWord('${w.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 font-bold text-rose-600">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+
+                        ${mode === 'vocab' ? `
+                            <button onclick="moveWordBucket('${w.id}', 'mastered')" class="hand-drawn-btn wc-btn-green px-3 py-1 font-bold text-emerald-950">
+                                🌟 歸入智庫
+                            </button>
+                        ` : `
+                            <button onclick="moveWordBucket('${w.id}', 'learning')" class="hand-drawn-btn wc-btn-pink px-3 py-1 font-bold text-rose-950">
+                                🔄 移回單字庫再練
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMistakesSection() {
+            const emptyBox = document.getElementById('mistakes-empty');
+            const container = document.getElementById('mistakes-list-container');
+            if (mistakesList.length === 0) {
+                emptyBox.classList.remove('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            emptyBox.classList.add('hidden');
+
+            container.innerHTML = mistakesList.map(m => {
+                const wordObj = wordsList.find(w => w.id === m.word_id) || {};
+                const modeLabel = m.mode === 'cloze' ? '🧩 例句克漏字' : '🔤 單字拼寫';
+                const cleanIcon = sanitizeIconValue(wordObj.icon || '📕', m.word, wordObj.meaning_zh);
+                const iconHtml = isImageIcon(cleanIcon)
+                    ? `<img src="${escapeHtml(cleanIcon)}" alt="icon" class="w-9 h-9 rounded-full object-cover border border-ink/30 flex-shrink-0">`
+                    : `<span class="text-2xl">${escapeHtml(cleanIcon)}</span>`;
+                return `
+                <div class="hand-drawn-box p-4 flex flex-col justify-between gap-3 bg-white/95">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                ${iconHtml}
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <h4 class="font-hand text-2xl font-bold text-ink">${escapeHtml(m.word)}</h4>
+                                        <button type="button" onclick="speakWord('${escapeHtml(m.word).replace(/'/g, "\\'")}')"
+                                            class="w-7 h-7 rounded-full bg-wcBlue/60 hover:bg-wcBlue flex items-center justify-center text-xs text-ink">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-xs font-bold text-ink/75">${escapeHtml(wordObj.meaning_zh || '')}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">錯誤 ${m.wrong_count} 次</span>
+                                <div class="text-[11px] text-ink/60 mt-1">${modeLabel}</div>
+                            </div>
+                        </div>
+
+                        ${m.last_user_input ? `
+                            <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50/80 border border-rose-200 text-xs text-rose-800">
+                                上次誤拼：<span class="font-mono line-through">${escapeHtml(m.last_user_input)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex items-center justify-end pt-2 border-t border-dashed border-ink/15 text-xs">
+                        <button onclick="clearSingleMistake('${m.word_id}', '${m.mode}')" class="hand-drawn-btn wc-btn-green px-3 py-1 font-bold text-emerald-950">
+                            ✓ 已記熟（從試算表移除錯題）
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.moveWordBucket = async function(wordId, newBucket) {
+            const target = wordsList.find(w => w.id === wordId);
+            if (!target) return;
+            showToast(newBucket === 'mastered' ? `🌟 「${target.word}」已移入智庫！` : `🔄 「${target.word}」已放回單字庫！`, 'success');
+            await upsertWordRecord({ ...target, bucket: newBucket });
+        };
+
+        window.clearSingleMistake = async function(wordId, mode) {
+            mistakesList = mistakesList.filter(m => !(m.word_id === wordId && m.mode === mode));
+            renderAllViews();
+            showToast('✨ 已從錯題本移除該紀錄！', 'success');
+            await postToGas('clearMistake', { word_id: wordId, mode: mode });
+        };
+
+        // ==========================================
+        // 5. 新增 / 編輯單字 Modal 操作（留空自動配對 Emoji，重點單字可貼水彩圖）
+        // ==========================================
+        function renderEmojiPicker() {
+            const grid = document.getElementById('emoji-picker-grid');
+            grid.innerHTML = CUTE_EMOJIS.map(emoji => `
+                <button type="button" onclick="selectEmojiIcon('${emoji}')"
+                    class="p-1 rounded-lg hover:bg-wcYellow/70 transition text-lg">${emoji}</button>
+            `).join('');
+        }
+
+        window.selectEmojiIcon = function(emoji) {
+            document.getElementById('input-emoji-quick').value = emoji;
+            document.getElementById('input-icon').value = emoji;
+            document.getElementById('modal-illustration-preview').innerHTML = `<span>${emoji}</span>`;
+        };
+
+        window.handleManualIconChange = function(val) {
+            const clean = val.trim();
+            document.getElementById('input-icon').value = clean;
+            if (!clean) {
+                document.getElementById('modal-illustration-preview').innerHTML =
+                    `<span class="text-xs font-bold text-ink/60 leading-tight px-1">自動配對<br>Emoji</span>`;
+            } else {
+                document.getElementById('modal-illustration-preview').innerHTML =
+                    renderVisualHtml(clean, 'text-4xl', 'w-full h-full object-cover');
+            }
+        };
+
+        window.resetIconToAuto = function() {
+            document.getElementById('input-emoji-quick').value = '';
+            document.getElementById('input-icon').value = '';
+            document.getElementById('modal-illustration-preview').innerHTML =
+                `<span class="text-xs font-bold text-ink/60 leading-tight px-1">自動配對<br>Emoji</span>`;
+        };
+
+        document.addEventListener('paste', (e) => {
+            const modal = document.getElementById('word-modal');
+            if (modal.classList.contains('hidden')) return;
+
+            const items = e.clipboardData?.items;
+            if (!items) return;
+
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const file = item.getAsFile();
+                    if (file) compressAndApplyImageFile(file);
+                    break;
+                }
+            }
+        });
+
+        window.handleImageFileSelect = function(e) {
+            const file = e.target.files?.[0];
+            if (file) {
+                compressAndApplyImageFile(file);
+            }
+            e.target.value = '';
+        };
+
+        function compressAndApplyImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 220;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fdfaf3';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    let quality = 0.78;
+                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    while (dataUrl.length > 35000 && quality > 0.3) {
+                        quality -= 0.12;
+                        dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    }
+
+                    if (dataUrl.length > 45000) {
+                        showToast('圖片檔案過大，請換一張較小的圖片', 'error');
+                        return;
+                    }
+
+                    document.getElementById('input-emoji-quick').value = '';
+                    document.getElementById('input-icon').value = dataUrl;
+                    document.getElementById('modal-illustration-preview').innerHTML =
+                        `<img src="${dataUrl}" alt="預覽插畫" class="w-full h-full object-cover">`;
+                    showToast('🖼️ 已自動壓縮水彩插畫，儲存後將保留並同步至試算表！', 'success');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.openAddWordModal = function() {
+            document.getElementById('modal-title').innerHTML = '<span>🖌️ 新增水彩單字卡</span>';
+            document.getElementById('edit-word-id').value = '';
+            document.getElementById('edit-word-bucket').value = 'learning';
+            document.getElementById('edit-word-review-count').value = '0';
+            document.getElementById('input-word').value = '';
+            document.getElementById('input-pos').value = 'v.';
+            resetIconToAuto();
+            document.getElementById('input-meaning').value = '';
+            document.getElementById('input-example-en').value = '';
+            document.getElementById('input-example-zh').value = '';
+            document.getElementById('word-modal').classList.remove('hidden');
+        };
+
+        window.openEditWordModal = function(wordId) {
+            const target = wordsList.find(w => w.id === wordId);
+            if (!target) return;
+            const cleanIcon = String(target.icon || '').trim();
+            document.getElementById('modal-title').innerHTML = '<span>✏️ 編輯水彩單字卡</span>';
+            document.getElementById('edit-word-id').value = target.id;
+            document.getElementById('edit-word-bucket').value = target.bucket || 'learning';
+            document.getElementById('edit-word-review-count').value = String(target.review_count || 0);
+            document.getElementById('input-word').value = target.word;
+            document.getElementById('input-pos').value = target.pos || 'v.';
+            document.getElementById('input-icon').value = cleanIcon;
+
+            if (!cleanIcon) {
+                resetIconToAuto();
+            } else if (isImageIcon(cleanIcon)) {
+                document.getElementById('input-emoji-quick').value = '';
+                document.getElementById('modal-illustration-preview').innerHTML =
+                    `<img src="${escapeHtml(cleanIcon)}" alt="預覽插畫" class="w-full h-full object-cover">`;
+            } else {
+                document.getElementById('input-emoji-quick').value = cleanIcon;
+                document.getElementById('modal-illustration-preview').innerHTML = `<span>${escapeHtml(cleanIcon)}</span>`;
+            }
+
+            document.getElementById('input-meaning').value = target.meaning_zh || '';
+            document.getElementById('input-example-en').value = target.example_en || '';
+            document.getElementById('input-example-zh').value = target.example_zh || '';
+            document.getElementById('word-modal').classList.remove('hidden');
+        };
+
+        window.closeWordModal = function() {
+            document.getElementById('word-modal').classList.add('hidden');
+        };
+
+        window.saveWordEntry = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-word-id').value;
+            const word = document.getElementById('input-word').value.trim();
+            const pos = document.getElementById('input-pos').value.trim();
+            // 留空時傳空字串，由後端 GAS suggestEmoji_() 自動配對 Emoji；若有自訂圖片或 Emoji 則原樣送出保留
+            const icon = document.getElementById('input-icon').value.trim();
+            const meaning_zh = document.getElementById('input-meaning').value.trim();
+            const example_en = document.getElementById('input-example-en').value.trim();
+            const example_zh = document.getElementById('input-example-zh').value.trim();
+            const bucket = document.getElementById('edit-word-bucket').value || 'learning';
+            const review_count = Number(document.getElementById('edit-word-review-count').value || 0);
+
+            if (!word || !meaning_zh || !example_en) return;
+
+            const record = {
+                id: editId || `w_${Date.now()}`,
+                word,
+                pos,
+                meaning_zh,
+                example_en,
+                example_zh,
+                icon,
+                bucket,
+                review_count,
+                updated_at: new Date().toISOString()
+            };
+
+            closeWordModal();
+            showToast(editId ? `✏️ 已更新並同步「${word}」！` : `🎨 已新增「${word}」並同步至試算表！`, 'success');
+            await upsertWordRecord(record);
+        };
+
+        // ==========================================
+        // 6. 隨堂測驗引擎（串接 mistakes 工作表）
+        // ==========================================
+        window.startQuickQuizFrom = function(source) {
+            switchTab('quiz');
+            const radio = document.querySelector(`input[name="quiz-source"][value="${source}"]`);
+            if (radio) radio.checked = true;
+            startQuiz();
+        };
+
+        window.startQuiz = function() {
+            quizSource = document.querySelector('input[name="quiz-source"]:checked').value;
+            quizType = document.querySelector('input[name="quiz-type"]:checked').value;
+
+            let pool = [];
+            if (quizSource === 'vocab') {
+                pool = getLearningWords();
+            } else if (quizSource === 'vault') {
+                pool = getMasteredWords();
+            } else if (quizSource === 'mistakes') {
+                const mistakeWordIds = new Set(mistakesList.map(m => m.word_id));
+                pool = wordsList.filter(w => mistakeWordIds.has(w.id));
+            }
+
+            if (pool.length === 0) {
+                showToast('目前選擇的範圍內沒有單字喔！請先新增或切換其他範圍。', 'info');
+                return;
+            }
+
+            quizQuestions = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+            quizCurrentIdx = 0;
+            quizScore = 0;
+
+            document.getElementById('quiz-setup-panel').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('quiz-active-panel').classList.remove('hidden');
+
+            renderQuizQuestion();
+        };
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = quizQuestions[quizCurrentIdx];
+            preloadAudioForText(q.word);
+
+            document.getElementById('quiz-progress-badge').textContent = `第 ${quizCurrentIdx + 1} / ${quizQuestions.length} 題`;
+            document.getElementById('quiz-mode-label').textContent = quizType === 'spelling' ? '🔤 單字拼寫測驗' : '🧩 例句克漏字填充';
+            document.getElementById('quiz-visual-box').innerHTML = renderVisualHtml(q.icon, 'text-5xl', 'w-full h-full object-cover', q.word, q.meaning_zh);
+
+            const inputEl = document.getElementById('quiz-input');
+            inputEl.value = '';
+            inputEl.disabled = false;
+            inputEl.focus();
+
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const maskedWord = q.word[0] + ' ' + '_ '.repeat(Math.max(0, q.word.length - 2)) + (q.word.length > 1 ? q.word[q.word.length - 1] : '');
+            document.getElementById('quiz-letter-hint').textContent = `提示字數：${q.word.length} 個字母（${maskedWord.trim()}）`;
+
+            if (quizType === 'spelling') {
+                document.getElementById('quiz-hint-tag').textContent = q.pos ? `中文提示 (${q.pos})` : '中文提示';
+                document.getElementById('quiz-prompt-main').textContent = q.meaning_zh || '';
+                document.getElementById('quiz-prompt-sub').textContent = '請根據中文意思與發音拼寫出正確英文單字';
+            } else {
+                document.getElementById('quiz-hint-tag').textContent = '克漏字語意填充';
+                const regex = new RegExp(`\\b${escapeRegExp(q.word)}\\b`, 'gi');
+                const blankSentence = regex.test(q.example_en || '')
+                    ? q.example_en.replace(regex, ' ________ ')
+                    : `${q.example_en || ''} ( ________ )`;
+                document.getElementById('quiz-prompt-main').textContent = blankSentence;
+                document.getElementById('quiz-prompt-sub').textContent = `中文提示：${q.meaning_zh || ''}（${q.example_zh || ''}）`;
+            }
+        }
+
+        window.speakQuizWord = function() {
+            const q = quizQuestions[quizCurrentIdx];
+            if (q) speakWord(q.word);
+        };
+
+        window.submitQuizAnswer = async function(e) {
+            e.preventDefault();
+            if (quizAnswered) return;
+
+            const q = quizQuestions[quizCurrentIdx];
+            const userAns = document.getElementById('quiz-input').value.trim();
+            if (!userAns) return;
+
+            quizAnswered = true;
+            const inputEl = document.getElementById('quiz-input');
+            inputEl.disabled = true;
+
+            const isCorrect = userAns.toLowerCase() === q.word.toLowerCase();
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+            document.getElementById('quiz-next-btn').textContent =
+                quizCurrentIdx + 1 < quizQuestions.length ? '下一題 →' : '查看測驗成績 🏆';
+
+            if (isCorrect) {
+                quizScore++;
+                feedbackBox.className = 'p-4 rounded-2xl text-center space-y-1 bg-wcGreen/60 border border-emerald-500 text-emerald-950';
+                feedbackBox.innerHTML = `
+                    <div class="font-bold text-lg">🎉 答對了！太棒了！</div>
+                    <div class="text-sm font-hand font-bold">${escapeHtml(q.word)} — ${escapeHtml(q.meaning_zh || '')}</div>
+                `;
+                speakWord(q.word);
+
+                const hadMistake = mistakesList.some(m => m.word_id === q.id && m.mode === quizType);
+                if (hadMistake) {
+                    mistakesList = mistakesList.filter(m => !(m.word_id === q.id && m.mode === quizType));
+                    renderAllViews();
+                    await postToGas('clearMistake', { word_id: q.id, mode: quizType });
+                }
+            } else {
+                feedbackBox.className = 'p-4 rounded-2xl text-center space-y-1 bg-rose-100 border border-rose-400 text-rose-950';
+                feedbackBox.innerHTML = `
+                    <div class="font-bold text-lg">😅 差一點點！正確拼法是：<span class="font-hand underline text-xl">${escapeHtml(q.word)}</span></div>
+                    <div class="text-xs">已同步寫入 Google 試算表錯題本，並將單字退回單字庫加強練習！</div>
+                `;
+                speakWord(q.word);
+
+                const existingMIdx = mistakesList.findIndex(m => m.word_id === q.id && m.mode === quizType);
+                if (existingMIdx >= 0) {
+                    mistakesList[existingMIdx].wrong_count = Number(mistakesList[existingMIdx].wrong_count || 0) + 1;
+                    mistakesList[existingMIdx].last_user_input = userAns;
+                    mistakesList[existingMIdx].last_wrong_at = new Date().toISOString();
+                } else {
+                    mistakesList.push({
+                        id: `m_${Date.now()}`,
+                        word_id: q.id,
+                        word: q.word,
+                        mode: quizType,
+                        wrong_count: 1,
+                        last_user_input: userAns,
+                        last_wrong_at: new Date().toISOString()
+                    });
+                }
+
+                const wIdx = wordsList.findIndex(w => w.id === q.id);
+                if (wIdx >= 0) wordsList[wIdx].bucket = 'learning';
+                renderAllViews();
+
+                await postToGas('recordMistake', {
+                    word_id: q.id,
+                    word: q.word,
+                    mode: quizType,
+                    last_user_input: userAns
+                });
+            }
+        };
+
+        window.nextQuizQuestion = function() {
+            quizCurrentIdx++;
+            if (quizCurrentIdx < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        };
+
+        function showQuizResult() {
+            document.getElementById('quiz-active-panel').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.remove('hidden');
+
+            const total = quizQuestions.length;
+            const percent = Math.round((quizScore / total) * 100);
+            document.getElementById('result-emoji').textContent = percent === 100 ? '👑' : percent >= 70 ? '🎨' : '🌱';
+            document.getElementById('result-score-text').textContent = `答對 ${quizScore} / ${total} 題（正確率 ${percent}%）`;
+            document.getElementById('result-desc-text').textContent =
+                percent === 100
+                    ? '完美滿分！你的單字記憶力非常穩固！'
+                    : '答錯的單字已經同步更新到 Google 試算表的錯題本與單字庫，手機與電腦都能隨時複習！';
+        }
+
+        window.exitQuiz = function() {
+            document.getElementById('quiz-active-panel').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('quiz-setup-panel').classList.remove('hidden');
+        };
+
+        // ==========================================
+        // 7. 語音發音功能（硬體音訊通道解鎖 + 真人字典 MP3 + 瀏覽器英語語音）
+        // ==========================================
+        const audioBlobCache = new Map();
+        const dictMp3UrlCache = new Map();
+        let unlockedAudioCtx = null;
+        let activePlaybackId = 0;
+
+        function unlockMobileAudioHardware() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    if (!unlockedAudioCtx) unlockedAudioCtx = new AudioCtx();
+                    if (unlockedAudioCtx.state === 'suspended') unlockedAudioCtx.resume().catch(() => {});
+                    const buffer = unlockedAudioCtx.createBuffer(1, 1, 22050);
+                    const source = unlockedAudioCtx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(unlockedAudioCtx.destination);
+                    source.start(0);
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('touchstart', unlockMobileAudioHardware, { once: true, passive: true });
+        document.addEventListener('click', unlockMobileAudioHardware, { once: true, passive: true });
+
+        async function fetchDictionaryAudioBlob(cleanText) {
+            const key = cleanText.toLowerCase();
+            if (audioBlobCache.has(key)) return audioBlobCache.get(key);
+
+            if (/^[a-zA-Z-]+$/.test(cleanText)) {
+                try {
+                    let mp3Url = dictMp3UrlCache.get(key);
+                    if (!mp3Url) {
+                        const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`, {}, 4000);
+                        if (res.ok) {
+                            const data = await res.json();
+                            const phonetics = data[0]?.phonetics || [];
+                            const usAudio = phonetics.find(p => p.audio && p.audio.includes('-us'))?.audio
+                                         || phonetics.find(p => p.audio && p.audio.length > 0)?.audio;
+                            if (usAudio) {
+                                mp3Url = usAudio.startsWith('//') ? 'https:' + usAudio : usAudio;
+                                dictMp3UrlCache.set(key, mp3Url);
+                            }
+                        }
+                    }
+
+                    if (mp3Url) {
+                        const audioRes = await fetchWithTimeout(mp3Url, {}, 4000);
+                        if (audioRes.ok) {
+                            const blob = await audioRes.blob();
+                            const blobUrl = URL.createObjectURL(blob);
+                            audioBlobCache.set(key, blobUrl);
+                            return blobUrl;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function preloadAudioForText(text) {
+            if (!text) return;
+            fetchDictionaryAudioBlob(text.trim()).catch(() => {});
+        }
+
+        function speakWithBrowserSpeech(cleanText) {
+            if (!('speechSynthesis' in window)) return false;
+            try {
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.92;
+
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                             || voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                window.speechSynthesis.speak(utterance);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.speakWord = function(text) {
+            if (!text) return;
+            const cleanText = text.trim();
+            const key = cleanText.toLowerCase();
+            const myId = ++activePlaybackId;
+
+            unlockMobileAudioHardware();
+
+            const player = document.getElementById('global-tts-player');
+            if (player) {
+                player.pause();
+                player.currentTime = 0;
+            }
+
+            const cachedBlobUrl = audioBlobCache.get(key);
+            if (cachedBlobUrl && player) {
+                player.src = cachedBlobUrl;
+                player.play().catch(() => speakWithBrowserSpeech(cleanText));
+                return;
+            }
+
+            speakWithBrowserSpeech(cleanText);
+
+            fetchDictionaryAudioBlob(cleanText).then((fetchedBlobUrl) => {
+                if (myId !== activePlaybackId || !fetchedBlobUrl) return;
+                const isNativeSpeaking = ('speechSynthesis' in window) && window.speechSynthesis.speaking;
+                if (!isNativeSpeaking && player) {
+                    player.src = fetchedBlobUrl;
+                    player.play().catch(() => {});
+                }
+            });
+        };
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // ==========================================
+        // 8. 通用工具函式
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-wcGreen border-emerald-600 text-emerald-950',
+                error: 'bg-rose-100 border-rose-500 text-rose-950',
+                info: 'bg-wcYellow border-amber-500 text-amber-950'
+            };
+            toast.className = `hand-drawn-box px-4 py-3 text-xs sm:text-sm font-bold shadow-lg pointer-events-auto transition-all duration-300 ${bgColors[type] || bgColors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+    </script>
+</body>
+</html>
